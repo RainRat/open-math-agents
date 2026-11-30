@@ -1,28 +1,30 @@
 import FormalConjectures.Wikipedia.PollocksConjecture
 
 /-!
-# PollocksConjecture.pollock_tetrahedral: split off the finite range
+Reduction of Pollock's tetrahedral conjecture into a finite initial segment
+and the remaining large range.
 
-H1 is the conjecture for N ≤ 300, which is a finite computation (checked with explicit
-witnesses). H2 is the open part, N > 300.
+H1 is already proved in the matching step PR: every N <= 2000 is a sum of at
+most five tetrahedral numbers, by a segmented kernel-checked witness table.
+H2 (N > 2000) remains open.
 -/
-
--- Credit: @dogaozden
 
 namespace OMA.R_PollocksConjecture_pollock_tetrahedral_R2
 
-/-- The finite range N ≤ 300. -/
-def H1 : Prop :=
-  ∀ N : ℕ, N ≤ 300 → ∃ f : Fin 5 → ℕ, N = ∑ i, PollocksConjecture.tetrahedral (f i)
+open PollocksConjecture
 
-/-- The open part: N > 300. -/
+/-- The finite initial segment. -/
+def H1 : Prop :=
+  ∀ N : ℕ, N ≤ 2000 → ∃ f : Fin 5 → ℕ, N = ∑ i, tetrahedral (f i)
+
+/-- The remaining large range. -/
 def H2 : Prop :=
-  ∀ N : ℕ, 300 < N → ∃ f : Fin 5 → ℕ, N = ∑ i, PollocksConjecture.tetrahedral (f i)
+  ∀ N : ℕ, 2000 < N → ∃ f : Fin 5 → ℕ, N = ∑ i, tetrahedral (f i)
 
 theorem main : H1 → H2 → type_of% @PollocksConjecture.pollock_tetrahedral := by
-  intro h1 h2 N 
-  rcases Nat.lt_or_ge 300 N with hN | hN
-  · exact h2 N hN
-  · exact h1 N  hN
+  intro h1 h2 N
+  by_cases hN : N ≤ 2000
+  · exact h1 N hN
+  · exact h2 N (by omega)
 
 end OMA.R_PollocksConjecture_pollock_tetrahedral_R2
